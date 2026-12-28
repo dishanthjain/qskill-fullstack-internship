@@ -1,0 +1,1 @@
+{"buildCommand":"npm run build","outputDirectory":"public","framework":null,"rewrites":[{"source":"/shop","destination":"/index.html"},{"source":"/jobs","destination":"/index.html"},{"source":"/learn","destination":"/index.html"},{"source":"/api/:path*","destination":"/api/index?__route=:path*"}]}
