@@ -4,6 +4,10 @@
 
 This repository contains three complete educational full-stack applications, with distinct responsive frontends and separate REST API namespaces. The shared authentication and storage layer prevents duplication; accounts, roles, records and sessions are scoped to each application.
 
+## Live deployment
+
+https://qskill-fullstack-internship.vercel.app/
+
 ## Projects
 
 | Slab / task | Application | Route | Main functionality |
@@ -17,7 +21,7 @@ This repository contains three complete educational full-stack applications, wit
 - Semantic HTML, CSS, native JavaScript (ES modules), responsive layout, accessible forms.
 - Node.js 22.13+ HTTP server for local development, a Node.js Vercel Function for hosting.
 - REST APIs at /api/shop, /api/jobs, /api/learn.
-- Persistent SQLite database for local use and Upstash Redis for Vercel. The document model stores entities and relationships in a transactionally updated state record. Redis compare-and-set via Lua prevents conflicting writes.
+- Persistent SQLite database locally and on Vercel (the deployed database file is saved to private Vercel Blob storage). SQLite transactions and conditional ETag writes protect concurrent updates. Optional Upstash Redis storage uses compare-and-set via Lua. The document model stores related entities in a transactionally updated state record.
 - Scrypt password hashing with random salts, random session tokens hashed before database storage, seven-day session expiration, role and record ownership checks.
 - All catalog, user, order, application and enrollment data are separate entities with IDs and relationship checks. No external commerce, recruiting or education transactions occur.
 
@@ -37,9 +41,9 @@ Recruiters and instructors can self-register for educational demonstrations. In 
 ## Production (Vercel)
 
 1. Create a Vercel project from this repository (or upload the source directly). Set framework to Other and use the included vercel.json.
-2. Connect an Upstash Redis database using Marketplace, selecting its free plan if available. The API accepts UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (or KV_REST_API_URL and KV_REST_API_TOKEN).
+2. Connect a private Vercel Blob store to the project. Vercel automatically supplies BLOB_READ_WRITE_TOKEN. The app saves a real SQLite database file to this private store using conditional writes. Alternatively, connect Upstash Redis and use UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (or KV_REST_API_URL and KV_REST_API_TOKEN).
 3. Configure ADMIN_PASSWORD as a sensitive production environment variable. Use a unique password and never expose it in source.
-4. Redeploy after setting environment variables. Check /api/health; the storage field must be Redis and ok must be true before testing write flows.
+4. Redeploy after setting environment variables. Check /api/health; the storage field must be SQLite / private Blob or Redis and ok must be true before testing write flows.
 5. Open /shop, /jobs, /learn from the landing page.
 
 If no persistent cloud database is linked, Vercel serves read-only sample catalogs and clearly reports the missing configuration rather than silently storing written data in an ephemeral filesystem. Local SQLite still supports every workflow.
@@ -77,7 +81,7 @@ Integration tests start a real HTTP server with an isolated SQLite database. The
 - public/app.js — frontend interactions and route-specific UI
 - public/style.css — responsive layouts and distinct visual themes
 - lib/handler.js — REST routing and authorization
-- lib/db.js — SQLite and Redis persistence
+- lib/db.js — SQLite, private Blob and optional Redis persistence
 - lib/security.js — password hashing, sessions, input validation
 - lib/seed.js — fictional sample catalog, jobs and courses
 - api/index.js — Vercel Function entry
